@@ -1,23 +1,124 @@
-import logo from './logo.svg';
-import './App.css';
+import { useState, useEffect } from "react";
+import "./App.css";
+
+const images = [
+  "https://images.unsplash.com/photo-1506744038136-46273834b3fb",
+  "https://images.unsplash.com/photo-1492724441997-5dc865305da7",
+  "https://images.unsplash.com/photo-1518770660439-4636190af475",
+  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee"
+];
 
 function App() {
+  const [text, setText] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [videoUrl, setVideoUrl] = useState("");
+  const [currentImage, setCurrentImage] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentImage((prev) => (prev + 1) % images.length);
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleGenerate = async () => {
+    if (!text.trim()) return;
+
+    setLoading(true);
+    setVideoUrl("");
+
+    try {
+      const res = await fetch("http://localhost:8080/generate-video", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ text })
+      });
+
+      const data = await res.json();
+
+      if (data.videoUrl) {
+        setVideoUrl(data.videoUrl);
+      } else {
+        alert("No video found");
+      }
+
+    } catch (error) {
+      console.error(error);
+      alert("Error occurred");
+    }
+
+    setLoading(false);
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div
+      className="app"
+      style={{ backgroundImage: `url(${images[currentImage]})` }}
+    >
+      <div className="overlay">
+
+        <div className="hero">
+
+          {/* LOGO + TITLE */}
+          <div className="logo-container">
+
+            <div className="logo-box">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                <path d="M3 5h18v14H3z" stroke="white" strokeWidth="2"/>
+                <path d="M10 9l5 3-5 3V9z" fill="white"/>
+              </svg>
+            </div>
+
+            <h1 className="title">AI Video Studio</h1>
+          </div>
+
+          <p className="tagline">
+            Create cinematic AI videos instantly
+          </p>
+
+          {/* INPUT */}
+          <div className="input-box">
+            <textarea
+              placeholder="Describe your video idea..."
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+            />
+
+            <button onClick={handleGenerate}>
+              {loading ? "Generating..." : "Generate"}
+            </button>
+          </div>
+
+          {/* LOADING */}
+          {loading && (
+            <p className="loading">⚡ Generating video...</p>
+          )}
+
+          {/* VIDEO */}
+          {videoUrl && (
+            <div className="video-container">
+              <video controls autoPlay muted preload="metadata">
+                <source src={videoUrl} type="video/mp4" />
+              </video>
+
+              {/* DOWNLOAD BUTTON */}
+              <a href={videoUrl} download>
+                <button className="download-btn">Download Video</button>
+              </a>
+            </div>
+          )}
+
+        </div>
+
+        {/* FOOTER */}
+        <div className="footer">
+          Developed by G. Sunil Kumar | Videos by Pexels
+        </div>
+
+      </div>
     </div>
   );
 }
