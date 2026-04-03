@@ -22,6 +22,7 @@ function App() {
     return () => clearInterval(interval);
   }, []);
 
+  // ✅ FIXED FUNCTION
   const handleGenerate = async () => {
     if (!text.trim()) return;
 
@@ -29,13 +30,16 @@ function App() {
     setVideoUrl("");
 
     try {
-      const res = await fetch("http://localhost:8080/generate-video", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ text })
-      });
+      const res = await fetch(
+        "https://ai-video-backend-4.onrender.com/generate-video", // ✅ UPDATED URL
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ text })
+        }
+      );
 
       const data = await res.json();
 
@@ -100,7 +104,7 @@ function App() {
           {/* VIDEO */}
           {videoUrl && (
             <div className="video-container">
-              <video controls autoPlay muted preload="metadata">
+              <video controls autoPlay muted preload="metadata" width="400">
                 <source src={videoUrl} type="video/mp4" />
               </video>
 
