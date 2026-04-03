@@ -23,7 +23,7 @@ function App() {
     return () => clearInterval(interval);
   }, []);
 
-  // 🚀 FINAL HANDLE FUNCTION
+  // 🚀 FINAL FUNCTION (Railway version)
   const handleGenerate = async () => {
     if (!text.trim()) {
       alert("Please enter something!");
@@ -34,22 +34,16 @@ function App() {
     setVideoUrl("");
 
     try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 30000);
-
       const res = await fetch(
-        "https://ai-video-backend-4.onrender.com/generate-video",
+        "https://ai-video-backend-production-5141.up.railway.app/generate-video", // ✅ YOUR RAILWAY URL
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json"
           },
-          body: JSON.stringify({ text }),
-          signal: controller.signal
+          body: JSON.stringify({ text })
         }
       );
-
-      clearTimeout(timeout);
 
       if (!res.ok) {
         throw new Error("Server error");
@@ -67,9 +61,7 @@ function App() {
     } catch (error) {
       console.error("ERROR:", error);
 
-      alert(
-        "⚠️ Server is waking up (Render free tier).\nPlease wait 20 seconds and click Generate again."
-      );
+      alert("⚠️ Something went wrong. Please try again.");
     }
 
     setLoading(false);
@@ -114,7 +106,7 @@ function App() {
 
           {/* LOADING */}
           {loading && (
-            <p className="loading">⚡ Generating video... please wait</p>
+            <p className="loading">⚡ Generating video...</p>
           )}
 
           {/* VIDEO */}
