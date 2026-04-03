@@ -14,6 +14,7 @@ function App() {
   const [videoUrl, setVideoUrl] = useState("");
   const [currentImage, setCurrentImage] = useState(0);
 
+  // 🔄 Background slider
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentImage((prev) => (prev + 1) % images.length);
@@ -22,26 +23,40 @@ function App() {
     return () => clearInterval(interval);
   }, []);
 
-  // ✅ FIXED FUNCTION
+  // 🚀 FINAL HANDLE FUNCTION
   const handleGenerate = async () => {
-    if (!text.trim()) return;
+    if (!text.trim()) {
+      alert("Please enter something!");
+      return;
+    }
 
     setLoading(true);
     setVideoUrl("");
 
     try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 30000);
+
       const res = await fetch(
-        "https://ai-video-backend-4.onrender.com/generate-video", // ✅ UPDATED URL
+        "https://ai-video-backend-4.onrender.com/generate-video",
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json"
           },
-          body: JSON.stringify({ text })
+          body: JSON.stringify({ text }),
+          signal: controller.signal
         }
       );
 
+      clearTimeout(timeout);
+
+      if (!res.ok) {
+        throw new Error("Server error");
+      }
+
       const data = await res.json();
+      console.log("API Response:", data);
 
       if (data.videoUrl) {
         setVideoUrl(data.videoUrl);
@@ -50,8 +65,11 @@ function App() {
       }
 
     } catch (error) {
-      console.error(error);
-      alert("Error occurred");
+      console.error("ERROR:", error);
+
+      alert(
+        "⚠️ Server is waking up (Render free tier).\nPlease wait 20 seconds and click Generate again."
+      );
     }
 
     setLoading(false);
@@ -66,16 +84,14 @@ function App() {
 
         <div className="hero">
 
-          {/* LOGO + TITLE */}
+          {/* LOGO */}
           <div className="logo-container">
-
             <div className="logo-box">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
                 <path d="M3 5h18v14H3z" stroke="white" strokeWidth="2"/>
                 <path d="M10 9l5 3-5 3V9z" fill="white"/>
               </svg>
             </div>
-
             <h1 className="title">AI Video Studio</h1>
           </div>
 
@@ -91,24 +107,29 @@ function App() {
               onChange={(e) => setText(e.target.value)}
             />
 
-            <button onClick={handleGenerate}>
+            <button onClick={handleGenerate} disabled={loading}>
               {loading ? "Generating..." : "Generate"}
             </button>
           </div>
 
           {/* LOADING */}
           {loading && (
-            <p className="loading">⚡ Generating video...</p>
+            <p className="loading">⚡ Generating video... please wait</p>
           )}
 
           {/* VIDEO */}
           {videoUrl && (
             <div className="video-container">
-              <video controls autoPlay muted preload="metadata" width="400">
+              <video
+                controls
+                autoPlay
+                muted
+                preload="metadata"
+                width="400"
+              >
                 <source src={videoUrl} type="video/mp4" />
               </video>
 
-              {/* DOWNLOAD BUTTON */}
               <a href={videoUrl} download>
                 <button className="download-btn">Download Video</button>
               </a>
